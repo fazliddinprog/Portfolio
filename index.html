@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fazliddin | Full-Stack Developer — Xonqa, Xorazm</title>
+  <meta name="description" content="Fazliddin (fazliddinprog) — Xonqa, Xorazm, O'zbekistonlik Full-Stack dasturchi. MaktabTEst loyihasi muallifi. Python, JavaScript, React, Node.js." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050811',
+            surface: '#0B1120',
+            cyanGlow: '#00F0FF',
+            indigoGlow: '#6366F1',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #050811;
+      --accent-cyan: #00f0ff;
+      --accent-indigo: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 3D Canvas Background */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Interactive Mouse Spotlight */
+    #cursor-glow {
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.11) 0%, rgba(99, 102, 241, 0.06) 40%, transparent 70%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(13, 20, 38, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(0, 240, 255, 0.35);
+      box-shadow: 0 25px 60px rgba(0, 240, 255, 0.09), 0 10px 30px rgba(99, 102, 241, 0.12);
+    }
+
+    /* 3D Tilt Card Mechanics */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .tilt-inner {
+      transform: translateZ(24px);
+    }
+
+    /* Gradient Text */
+    .text-gradient {
+      background: linear-gradient(135deg, #ffffff 10%, #00f0ff 55%, #818cf8 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .text-gradient-cyan {
+      background: linear-gradient(90deg, #00f0ff, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Subtle Grid Overlay */
+    .cyber-grid {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Floating Badge Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050811;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f0ff;
+    }
+  </style>
+</head>
+<body class="cyber-grid selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- Interactive Three.js 3D Scene Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Cursor Ambient Spotlight -->
+  <div id="cursor-glow" class="hidden md:block"></div>
+
+  <!-- Toast Notification (for Copy & Form Feedback) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="glass-card px-5 py-3.5 rounded-2xl border border-cyan-400/40 flex items-center gap-3 shadow-2xl">
+      <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+      <span id="toast-message" class="text-sm font-medium text-white">Nusxalandi!</span>
+    </div>
+  </div>
+
+  <!-- Project Details Modal -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="glass-card max-w-2xl w-full rounded-3xl p-6 sm:p-8 relative border border-cyan-400/30 transform scale-95 opacity-0 transition-all duration-300" id="project-modal-card">
+      <button onclick="closeProjectModal()" aria-label="Yopish" class="absolute top-5 right-5 w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div id="modal-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-400/10 text-cyan-300 border border-cyan-400/20 mb-4"></div>
+      <h3 id="modal-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-3"></h3>
+      <p id="modal-desc" class="text-slate-300 leading-relaxed mb-6"></p>
+      <div class="mb-6">
+        <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">Asosiy imkoniyatlar:</h4>
+        <ul id="modal-features" class="space-y-2 text-sm text-slate-200"></ul>
+      </div>
+      <div id="modal-tags" class="flex flex-wrap gap-2 mb-7"></div>
+      <div class="flex flex-wrap gap-3">
+        <a id="modal-github" href="https://www.github.com/fazliddinprog" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-90 transition inline-flex items-center gap-2">
+          <span>GitHub'da ko'rish</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+        <a href="https://t.me/vvebuzb" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-sm transition inline-flex items-center gap-2">
+          <span>Telegram orqali so'rash</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION BAR -->
+  <header class="fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 pt-4">
+    <nav class="max-w-6xl mx-auto glass-card rounded-2xl px-5 py-3.5 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#home" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center text-slate-950 font-mono font-extrabold text-base shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+          FP
+        </div>
+        <span class="font-mono font-bold text-base sm:text-lg tracking-tight text-white">
+          fazliddin<span class="text-cyan-400">prog</span>
+        </span>
+      </a>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#home" class="hover:text-cyan-400 transition">Bosh sahifa</a>
+        <a href="#about" class="hover:text-cyan-400 transition">Men haqimda</a>
+        <a href="#stack" class="hover:text-cyan-400 transition">Texnologiyalar</a>
+        <a href="#projects" class="hover:text-cyan-400 transition">Loyihalar</a>
+        <a href="#contact" class="hover:text-cyan-400 transition">Bog'lanish</a>
+      </div>
+
+      <!-- CTA & Mobile Toggle -->
+      <div class="flex items-center gap-3">
+        <a href="https://t.me/vvebuzb" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/30 text-cyan-300 text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          <span>@vvebuzb</span>
+        </a>
+
+        <button id="mobile-menu-btn" aria-label="Menyuni ochish" class="md:hidden p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-6xl mx-auto mt-2 glass-card rounded-2xl p-4 flex-col gap-2 text-sm font-medium text-slate-200">
+      <a href="#home" onclick="toggleMobileMenu()" class="px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-cyan-400 transition">Bosh sahifa</a>
+      <a href="#about" onclick="toggleMobileMenu()" class="px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-cyan-400 transition">Men haqimda</a>
+      <a href="#stack" onclick="toggleMobileMenu()" class="px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-cyan-400 transition">Texnologiyalar</a>
+      <a href="#projects" onclick="toggleMobileMenu()" class="px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-cyan-400 transition">Loyihalar</a>
+      <a href="#contact" onclick="toggleMobileMenu()" class="px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-cyan-400 transition">Bog'lanish</a>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="relative z-10">
+
+    <!-- HERO SECTION -->
+    <section id="home" class="min-h-screen flex items-center pt-28 pb-16 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Typography Column -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Location & Availability Pill -->
+          <div class="inline-flex flex-wrap items-center gap-2.5 px-4 py-2 rounded-full glass-card text-xs sm:text-sm font-mono text-cyan-300 animate-float">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>📍 Xonqa, Xorazm, O'zbekiston</span>
+            <span class="text-slate-600">|</span>
+            <span class="text-slate-300">@fazliddinprog</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08]">
+            Salom, men <br />
+            <span class="text-gradient">Fazliddin</span> 👋
+          </h1>
+
+          <div class="flex items-center gap-3 font-mono text-base sm:text-xl text-indigo-300">
+            <span class="text-cyan-400">&gt;</span>
+            <span id="typewriter-text" class="font-semibold">Full-Stack Developer</span>
+            <span class="w-2.5 h-5 bg-cyan-400 animate-pulse inline-block"></span>
+          </div>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Xorazm viloyati, Xonqa tumanidan turib zamonaviy veb-ilovalar, tezkor backend arxitekturalar va <span class="text-white font-semibold">MaktabTEst</span> kabi raqamli ta'lim platformalarini yarataman. Toza kod (Clean Code) va sun'iy intellekt texnologiyalari ishqibozi.
+          </p>
+
+          <!-- Primary Action Buttons -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#projects" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/25 hover:scale-[1.02] active:scale-[0.99] transition inline-flex items-center gap-2.5">
+              <span>Loyihalarni ko'rish</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </a>
+
+            <a href="#contact" class="px-7 py-4 rounded-2xl glass-card hover:bg-white/10 text-white font-semibold text-sm sm:text-base transition inline-flex items-center gap-2.5">
+              <span>Bog'lanish</span>
+              <span class="text-cyan-400 font-mono text-xs">@vvebuzb</span>
+            </a>
+          </div>
+
+          <!-- Quick Social Icon Row -->
+          <div class="pt-4 flex items-center gap-4 text-slate-400">
+            <a href="https://www.github.com/fazliddinprog" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="p-3 rounded-xl glass-card hover:text-cyan-400 transition">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            </a>
+            <a href="https://t.me/vvebuzb" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="p-3 rounded-xl glass-card hover:text-cyan-400 transition">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            </a>
+            <button onclick="copyText('fazliddinprog@gmail.com', 'Email manzil nusxalandi!')" aria-label="Email nusxalash" class="p-3 rounded-xl glass-card hover:text-cyan-400 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Terminal Card -->
+        <div class="lg:col-span-5">
+          <div class="tilt-card glass-card rounded-3xl p-6 sm:p-7 border border-cyan-400/20 relative">
+            <div class="tilt-inner">
+              <!-- Window Header -->
+              <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                </div>
+                <span class="text-xs font-mono text-slate-400">fazliddin@xonqa:~</span>
+              </div>
+
+              <!-- Code Profile Snippet -->
+              <pre class="font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto text-slate-200"><code><span class="text-indigo-400">const</span> <span class="text-cyan-300">developer</span> = {
+  <span class="text-slate-400">name:</span> <span class="text-emerald-300">"Fazliddin"</span>,
+  <span class="text-slate-400">username:</span> <span class="text-emerald-300">"fazliddinprog"</span>,
+  <span class="text-slate-400">location:</span> {
+    <span class="text-slate-400">city:</span> <span class="text-emerald-300">"Xonqa, Xorazm"</span>,
+    <span class="text-slate-400">country:</span> <span class="text-emerald-300">"Uzbekistan 🇺🇿"</span>
+  },
+  <span class="text-slate-400">flagship:</span> <span class="text-amber-300">"MaktabTEst"</span>,
+  <span class="text-slate-400">stack:</span> [
+    <span class="text-cyan-300">"Python"</span>, <span class="text-cyan-300">"JavaScript"</span>,
+    <span class="text-cyan-300">"React"</span>, <span class="text-cyan-300">"Node.js"</span>
+  ],
+  <span class="text-slate-400">telegram:</span> <span class="text-emerald-300">"@vvebuzb"</span>
+};</code></pre>
+
+              <!-- Interactive Hint -->
+              <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 font-mono">
+                <span>3D sahnani sichqoncha bilan aylantiring</span>
+                <span class="text-cyan-400">● LIVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT ME & 3D INFO CARDS SECTION -->
+    <section id="about" class="py-20 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-12">
+          <span class="font-mono text-xs uppercase tracking-widest text-cyan-400">// 01. Men haqimda</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-2">
+            Raqamli yechimlar va <span class="text-gradient-cyan">toza arxitektura</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Main Bio Card -->
+          <div class="reveal lg:col-span-7 tilt-card glass-card rounded-3xl p-7 sm:p-9 flex flex-col justify-between">
+            <div class="tilt-inner space-y-5">
+              <h3 class="text-xl sm:text-2xl font-bold text-white">
+                Xorazmning Xonqa tumanidan global texnologiyalar sari 🚀
+              </h3>
+              <p class="text-slate-300 leading-relaxed">
+                Men <strong class="text-white">Fazliddin</strong> (<code class="text-cyan-300 font-mono">fazliddinprog</code>) — zamonaviy veb-tizimlar, yuqori yuklamaga chidamli server arxitekturalari va foydalanuvchilar uchun qulay interfeyslar yaratishga ixtisoslashgan Full-Stack dasturchiman.
+              </p>
+              <p class="text-slate-300 leading-relaxed">
+                Hozirda asosiy e'tiborim <strong class="text-cyan-300">MaktabTEst</strong> platformasini rivojlantirishga hamda <strong class="text-white">Backend arxitektura, Cloud infratuzilma va Sun'iy Intellekt (AI)</strong> texnologiyalarini chuqur o'zlashtirishga qaratilgan.
+              </p>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4">
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                  <div class="text-2xl font-extrabold text-cyan-400">Clean</div>
+                  <div class="text-xs text-slate-400 mt-1">Kod yozish madaniyati</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                  <div class="text-2xl font-extrabold text-indigo-400">Full-Stack</div>
+                  <div class="text-xs text-slate-400 mt-1">Frontend + Backend</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/5 col-span-2 sm:col-span-1">
+                  <div class="text-2xl font-extrabold text-emerald-400">AI & Cloud</div>
+                  <div class="text-xs text-slate-400 mt-1">Zamonaviy yo'nalish</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Interactive 3D Info Cards -->
+          <div class="reveal lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="tilt-card glass-card rounded-3xl p-6 flex flex-col justify-between">
+              <div class="tilt-inner">
+                <div class="w-11 h-11 rounded-2xl bg-cyan-400/15 text-cyan-300 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+                <div class="text-xs font-mono text-slate-400">Manzil</div>
+                <div class="text-base font-bold text-white mt-1">Xonqa, Xorazm</div>
+                <div class="text-xs text-cyan-300 mt-0.5">O'zbekiston 🇺🇿</div>
+              </div>
+            </div>
+
+            <div class="tilt-card glass-card rounded-3xl p-6 flex flex-col justify-between">
+              <div class="tilt-inner">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                </div>
+                <div class="text-xs font-mono text-slate-400">Asosiy loyiha</div>
+                <div class="text-base font-bold text-white mt-1">MaktabTEst</div>
+                <div class="text-xs text-indigo-300 mt-0.5">EdTech Platforma</div>
+              </div>
+            </div>
+
+            <div class="tilt-card glass-card rounded-3xl p-6 flex flex-col justify-between">
+              <div class="tilt-inner">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div class="text-xs font-mono text-slate-400">Yo'nalish</div>
+                <div class="text-base font-bold text-white mt-1">Backend & AI</div>
+                <div class="text-xs text-emerald-300 mt-0.5">Cloud & Algoritmlar</div>
+              </div>
+            </div>
+
+            <div class="tilt-card glass-card rounded-3xl p-6 flex flex-col justify-between">
+              <div class="tilt-inner">
+                <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-300 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                </div>
+                <div class="text-xs font-mono text-slate-400">Aloqa</div>
+                <div class="text-base font-bold text-white mt-1">@vvebuzb</div>
+                <div class="text-xs text-amber-300 mt-0.5">Hamkorlikka ochiq</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECH STACK SECTION -->
+    <section id="stack" class="py-20 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-12">
+          <span class="font-mono text-xs uppercase tracking-widest text-cyan-400">// 02. Texnologiyalar</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-2">
+            Ishlatadigan <span class="text-gradient-cyan">qurollar va texnologiyalar</span>
+          </h2>
+        </div>
+
+        <div class="reveal grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <!-- Python -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-blue-500/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <svg class="w-7 h-7 text-blue-400" viewBox="0 0 24 24" fill="currentColor"><path d="M11.914 0C5.82 0 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.9S0 5.789 0 11.969c0 6.18 3.403 5.96 3.403 5.96h2.03v-2.867s-.109-3.42 3.35-3.42h5.766s3.24.052 3.24-3.148V3.202S18.28 0 11.914 0zM8.708 1.85a1.045 1.045 0 110 2.09 1.045 1.045 0 010-2.09z"/><path d="M12.086 24c6.094 0 5.714-2.656 5.714-2.656l-.007-2.752h-5.814v-.826h8.121s3.9.445 3.9-5.735c0-6.18-3.403-5.96-3.403-5.96h-2.03v2.867s.109 3.42-3.35 3.42H9.451s-3.24-.052-3.24 3.148v5.292S5.72 24 12.086 24zm3.206-1.85a1.045 1.045 0 110-2.09 1.045 1.045 0 010 2.09z"/></svg>
+              </div>
+              <div class="font-bold text-sm text-white">Python</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Backend & AI</div>
+            </div>
+          </div>
+
+          <!-- JavaScript -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-yellow-400/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <span class="font-mono font-extrabold text-lg text-yellow-400">JS</span>
+              </div>
+              <div class="font-bold text-sm text-white">JavaScript</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">ES2025+</div>
+            </div>
+          </div>
+
+          <!-- TypeScript -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-sky-500/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <span class="font-mono font-extrabold text-lg text-sky-400">TS</span>
+              </div>
+              <div class="font-bold text-sm text-white">TypeScript</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Type-Safe</div>
+            </div>
+          </div>
+
+          <!-- React -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-cyan-400/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <svg class="w-7 h-7 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>
+              </div>
+              <div class="font-bold text-sm text-white">React</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Frontend UI</div>
+            </div>
+          </div>
+
+          <!-- Node.js -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <span class="font-mono font-extrabold text-base text-emerald-400">Node</span>
+              </div>
+              <div class="font-bold text-sm text-white">Node.js</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Runtime & API</div>
+            </div>
+          </div>
+
+          <!-- PostgreSQL -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-indigo-500/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3" stroke-width="2"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" stroke-width="2"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" stroke-width="2"/></svg>
+              </div>
+              <div class="font-bold text-sm text-white">PostgreSQL</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Database</div>
+            </div>
+          </div>
+
+          <!-- MongoDB -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-green-500/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <span class="font-mono font-extrabold text-base text-green-400">MDB</span>
+              </div>
+              <div class="font-bold text-sm text-white">MongoDB</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">NoSQL</div>
+            </div>
+          </div>
+
+          <!-- Docker -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-sky-400/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <svg class="w-7 h-7 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              </div>
+              <div class="font-bold text-sm text-white">Docker</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Containers</div>
+            </div>
+          </div>
+
+          <!-- Linux -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-amber-400/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <span class="font-mono font-extrabold text-base text-amber-300">$_</span>
+              </div>
+              <div class="font-bold text-sm text-white">Linux</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Server & Cloud</div>
+            </div>
+          </div>
+
+          <!-- Git & GitHub -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-orange-500/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <svg class="w-7 h-7 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" stroke-width="2"/><circle cx="18" cy="18" r="2.5" stroke-width="2"/><circle cx="18" cy="6" r="2.5" stroke-width="2"/><path stroke-width="2" d="M6 8.5v7A2.5 2.5 0 008.5 18h7M18 8.5v7"/></svg>
+              </div>
+              <div class="font-bold text-sm text-white">Git / GitHub</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">CI/CD & VCS</div>
+            </div>
+          </div>
+
+          <!-- HTML5 / CSS3 -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-rose-500/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <span class="font-mono font-extrabold text-base text-rose-400">&lt;/&gt;</span>
+              </div>
+              <div class="font-bold text-sm text-white">HTML5 & CSS3</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Tailwind UI</div>
+            </div>
+          </div>
+
+          <!-- Three.js / WebGL -->
+          <div class="tilt-card glass-card rounded-2xl p-5 text-center group">
+            <div class="tilt-inner flex flex-col items-center">
+              <div class="w-12 h-12 rounded-xl bg-purple-500/15 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <span class="font-mono font-extrabold text-base text-purple-400">3D</span>
+              </div>
+              <div class="font-bold text-sm text-white">Three.js</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Interactive 3D</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED PROJECTS SECTION -->
+    <section id="projects" class="py-20 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-cyan-400">// 03. Loyihalar</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-2">
+              Tanlangan <span class="text-gradient-cyan">3D Loyihalar</span>
+            </h2>
+          </div>
+          <a href="https://www.github.com/fazliddinprog" target="_blank" rel="noopener noreferrer" class="text-sm font-mono text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1.5">
+            <span>Barcha repozitoriylar (GitHub)</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Project 1: MaktabTEst -->
+          <div class="reveal tilt-card glass-card rounded-3xl p-7 flex flex-col justify-between border border-cyan-400/25 relative overflow-hidden">
+            <div class="tilt-inner">
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">
+                  ★ Asosiy Loyiha
+                </span>
+                <span class="text-xs font-mono text-slate-400">2026</span>
+              </div>
+
+              <h3 class="text-2xl font-extrabold text-white mb-3">MaktabTEst</h3>
+              <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                Maktab o'quvchilari va o'qituvchilar uchun mo'ljallangan zamonaviy onlayn test va bilimlarni baholash platformasi. Tezkor natijalar tahlili va qulay boshqaruv paneli.
+              </p>
+
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-cyan-300">React</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-indigo-300">Node.js</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-emerald-300">PostgreSQL</span>
+              </div>
+            </div>
+
+            <div class="tilt-inner pt-4 border-t border-white/10 flex items-center justify-between">
+              <button onclick="openProjectModal('maktabtest')" class="text-sm font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1.5 transition">
+                <span>Batafsil ko'rish</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <a href="https://www.github.com/fazliddinprog" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-slate-400 hover:text-white transition">GitHub ↗</a>
+            </div>
+          </div>
+
+          <!-- Project 2: Cloud API & Backend Engine -->
+          <div class="reveal tilt-card glass-card rounded-3xl p-7 flex flex-col justify-between">
+            <div class="tilt-inner">
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                  Backend & Cloud
+                </span>
+                <span class="text-xs font-mono text-slate-400">Architecture</span>
+              </div>
+
+              <h3 class="text-2xl font-extrabold text-white mb-3">Scalable Cloud API</h3>
+              <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                Yuqori tezlikdagi RESTful & GraphQL API tizimi. JWT autentifikatsiya, Docker konteynerizatsiya va avtomatlashtirilgan CI/CD deploy jarayonlari bilan jihozlangan.
+              </p>
+
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-blue-300">Python</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-sky-300">Docker</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-amber-300">Linux</span>
+              </div>
+            </div>
+
+            <div class="tilt-inner pt-4 border-t border-white/10 flex items-center justify-between">
+              <button onclick="openProjectModal('cloudapi')" class="text-sm font-bold text-indigo-300 hover:text-indigo-200 inline-flex items-center gap-1.5 transition">
+                <span>Batafsil ko'rish</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <a href="https://www.github.com/fazliddinprog" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-slate-400 hover:text-white transition">GitHub ↗</a>
+            </div>
+          </div>
+
+          <!-- Project 3: AI & Telegram Bot Ecosystem -->
+          <div class="reveal tilt-card glass-card rounded-3xl p-7 flex flex-col justify-between">
+            <div class="tilt-inner">
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  AI & Automation
+                </span>
+                <span class="text-xs font-mono text-slate-400">Telegram</span>
+              </div>
+
+              <h3 class="text-2xl font-extrabold text-white mb-3">AI Assistant & Bot</h3>
+              <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                Sun'iy intellekt bilan integratsiyalashgan aqlli Telegram ekotizimi va veb-boshqaruv paneli. Testlarni avtomatik generatsiya qilish va foydalanuvchi tahlili.
+              </p>
+
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-emerald-300">Python AI</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-cyan-300">Telegram API</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-green-300">MongoDB</span>
+              </div>
+            </div>
+
+            <div class="tilt-inner pt-4 border-t border-white/10 flex items-center justify-between">
+              <button onclick="openProjectModal('aibot')" class="text-sm font-bold text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1.5 transition">
+                <span>Batafsil ko'rish</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <a href="https://t.me/vvebuzb" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-slate-400 hover:text-white transition">@vvebuzb ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="py-20 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-12">
+          <span class="font-mono text-xs uppercase tracking-widest text-cyan-400">// 04. Bog'lanish</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-2">
+            Loyiha yoki g'oyangiz bormi? <span class="text-gradient-cyan">Aloqaga chiqing</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Direct Contact Cards (Click to Copy / Open) -->
+          <div class="reveal lg:col-span-5 space-y-4">
+            <!-- Telegram Card -->
+            <div class="tilt-card glass-card rounded-2xl p-5 flex items-center justify-between">
+              <a href="https://t.me/vvebuzb" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 group">
+                <div class="w-12 h-12 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center group-hover:scale-110 transition">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                </div>
+                <div>
+                  <div class="text-xs font-mono text-slate-400">Telegram (Tezkor javob)</div>
+                  <div class="font-bold text-white group-hover:text-cyan-400 transition">@vvebuzb</div>
+                </div>
+              </a>
+              <button onclick="copyText('https://t.me/vvebuzb', 'Telegram havola nusxalandi!')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-300 transition">
+                Nusxalash
+              </button>
+            </div>
+
+            <!-- Email Card -->
+            <div class="tilt-card glass-card rounded-2xl p-5 flex items-center justify-between">
+              <a href="mailto:fazliddinprog@gmail.com" class="flex items-center gap-4 group min-w-0">
+                <div class="w-12 h-12 rounded-xl bg-cyan-400/15 text-cyan-300 flex-shrink-0 flex items-center justify-center group-hover:scale-110 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+                <div class="truncate">
+                  <div class="text-xs font-mono text-slate-400">Elektron pochta</div>
+                  <div class="font-bold text-white text-sm sm:text-base truncate group-hover:text-cyan-400 transition">fazliddinprog@gmail.com</div>
+                </div>
+              </a>
+              <button onclick="copyText('fazliddinprog@gmail.com', 'Email nusxalandi!')" class="ml-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-300 flex-shrink-0 transition">
+                Nusxalash
+              </button>
+            </div>
+
+            <!-- GitHub Card -->
+            <div class="tilt-card glass-card rounded-2xl p-5 flex items-center justify-between">
+              <a href="https://www.github.com/fazliddinprog" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 group">
+                <div class="w-12 h-12 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center group-hover:scale-110 transition">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                </div>
+                <div>
+                  <div class="text-xs font-mono text-slate-400">GitHub Profil</div>
+                  <div class="font-bold text-white group-hover:text-cyan-400 transition">github.com/fazliddinprog</div>
+                </div>
+              </a>
+              <button onclick="copyText('https://www.github.com/fazliddinprog', 'GitHub havola nusxalandi!')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-300 transition">
+                Nusxalash
+              </button>
+            </div>
+
+            <!-- Location Card -->
+            <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-mono text-slate-400">Joylashuv</div>
+                <div class="font-bold text-white">Xonqa, Xorazm, Uzbekistan 🇺🇿</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Message Form -->
+          <div class="reveal lg:col-span-7 glass-card rounded-3xl p-7 sm:p-8">
+            <h3 class="text-xl font-bold text-white mb-2">To'g'ridan-to'g'ri xabar yuborish</h3>
+            <p class="text-sm text-slate-400 mb-6">Xabaringizni yozing — bir tugma bilan Telegram yoki Email orqali yuborishingiz mumkin.</p>
+
+            <form id="contact-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="sender-name" class="block text-xs font-mono text-slate-300 mb-2">Ismingiz</label>
+                  <input id="sender-name" type="text" required placeholder="Masalan: Sardor" class="w-full px-4 py-3.5 rounded-xl bg-slate-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
+                </div>
+                <div>
+                  <label for="sender-contact" class="block text-xs font-mono text-slate-300 mb-2">Telegram yoki Email</label>
+                  <input id="sender-contact" type="text" required placeholder="@username yoki email" class="w-full px-4 py-3.5 rounded-xl bg-slate-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
+                </div>
+              </div>
+
+              <div>
+                <label for="sender-message" class="block text-xs font-mono text-slate-300 mb-2">Xabar matni</label>
+                <textarea id="sender-message" rows="4" required placeholder="Salom Fazliddin! Loyiha bo'yicha gaplashmoqchi edim..." class="w-full px-4 py-3.5 rounded-xl bg-slate-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition"></textarea>
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button type="submit" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition inline-flex items-center gap-2">
+                  <span>Telegram orqali yuborish (@vvebuzb)</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                </button>
+                <button type="button" onclick="sendViaEmail()" class="px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-sm transition">
+                  Email orqali ochish
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-white/10 py-8 px-4 sm:px-6 mt-10">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+      <div class="font-mono">
+        &copy; <span id="year"></span> <span class="text-white font-semibold">Fazliddin</span> (<span class="text-cyan-400">fazliddinprog</span>). Xonqa, Xorazm, O'zbekiston.
+      </div>
+      <div class="flex items-center gap-5 font-mono text-xs">
+        <a href="https://www.github.com/fazliddinprog" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition">GitHub</a>
+        <a href="https://t.me/vvebuzb" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition">Telegram</a>
+        <a href="mailto:fazliddinprog@gmail.com" class="hover:text-cyan-400 transition">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: Three.js 3D Engine, 3D Tilt Cards, Typewriter, Modals & Clipboard -->
+  <script>
+    // Set Current Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    function toggleMobileMenu() {
+      mobileMenu.classList.toggle('hidden');
+      mobileMenu.classList.toggle('flex');
+    }
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2800);
+    }
+
+    // Safe Clipboard Copy (works inside iFrames too)
+    function copyText(text, successMsg) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(successMsg || 'Nusxalandi!');
+      } catch (err) {
+        showToast('Nusxalashda xatolik yuz berdi');
+      }
+    }
+
+    // Typewriter Effect in Hero
+    const roles = [
+      'Full-Stack Developer',
+      'Creator of MaktabTEst',
+      'Backend & Cloud Architect',
+      'Python & React Engineer'
+    ];
+    let roleIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+    const typewriterEl = document.getElementById('typewriter-text');
+
+    function runTypewriter() {
+      const current = roles[roleIdx];
+      if (isDeleting) {
+        charIdx--;
+        typewriterEl.textContent = current.substring(0, charIdx);
+      } else {
+        charIdx++;
+        typewriterEl.textContent = current.substring(0, charIdx);
+      }
+
+      let speed = isDeleting ? 45 : 85;
+      if (!isDeleting && charIdx === current.length) {
+        speed = 1800;
+        isDeleting = true;
+      } else if (isDeleting && charIdx === 0) {
+        isDeleting = false;
+        roleIdx = (roleIdx + 1) % roles.length;
+        speed = 350;
+      }
+      setTimeout(runTypewriter, speed);
+    }
+    runTypewriter();
+
+    // Cursor Ambient Spotlight Tracking
+    const cursorGlow = document.getElementById('cursor-glow');
+    window.addEventListener('mousemove', (e) => {
+      if (cursorGlow) {
+        cursorGlow.style.left = `${e.clientX}px`;
+        cursorGlow.style.top = `${e.clientY}px`;
+      }
+    });
+
+    // Vanilla JS 3D Tilt Card Effect
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -6;
+        const rotateY = ((x - centerX) / centerX) * 6;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+    });
+
+    // Scroll Reveal Observer
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+    // Project Modal Data & Handlers
+    const projectsData = {
+      maktabtest: {
+        badge: '★ Asosiy Loyiha — EdTech',
+        title: 'MaktabTEst Platformasi',
+        desc: "O'zbekiston maktablari uchun zamonaviy raqamli test tizimi. O'qituvchilar tezda test tuzishi, o'quvchilar esa istalgan qurilmadan kirib o'z bilimlarini sinashi va real vaqtda natija olishi mumkin.",
+        features: [
+          "Avtomatik baholash va batafsil statistika tahlili",
+          "Mobil va kompyuter qurilmalarga to'liq moslashuvchan interfeys",
+          "Xavfsiz autentifikatsiya va tezkor ma'lumotlar bazasi"
+        ],
+        tags: ['React', 'Node.js', 'PostgreSQL', 'Tailwind CSS'],
+        github: 'https://www.github.com/fazliddinprog'
+      },
+      cloudapi: {
+        badge: 'Backend & Cloud Architecture',
+        title: 'Scalable Cloud API Engine',
+        desc: "Yuqori yuklamaga bardoshli modulli backend arxitektura. Mikroservis tamoyillari asosida qurilgan bo'lib, tezkor keshlash va xavfsiz ma'lumot almashinuvini ta'minlaydi.",
+        features: [
+          "JWT & Role-Based Access Control (RBAC) xavfsizlik tizimi",
+          "Docker konteynerlar orqali bir klikda serverga joylash",
+          "To'liq hujjatlashtirilgan RESTful API endpointlar"
+        ],
+        tags: ['Python', 'Docker', 'PostgreSQL', 'Linux'],
+        github: 'https://www.github.com/fazliddinprog'
+      },
+      aibot: {
+        badge: 'AI & Telegram Automation',
+        title: 'AI Assistant & Telegram Ecosystem',
+        desc: "Sun'iy intellekt imkoniyatlarini Telegram bot va veb-panel bilan birlashtiruvchi avtomatlashtirilgan tizim. Savol-javoblar, test tuzish va foydalanuvchilarga tezkor yordam berish uchun yaratilgan.",
+        features: [
+          "Sun'iy intellekt yordamida matn va testlarni avtomatik tahlil qilish",
+          "Yuqori tezlikdagi asinxron Telegram Bot arxitekturasi",
+          "Real vaqt rejimidagi admin dashboard"
+        ],
+        tags: ['Python AI', 'Telegram Bot API', 'MongoDB', 'Node.js'],
+        github: 'https://www.github.com/fazliddinprog'
+      }
+    };
+
+    function openProjectModal(key) {
+      const data = projectsData[key];
+      if (!data) return;
+      document.getElementById('modal-badge').textContent = data.badge;
+      document.getElementById('modal-title').textContent = data.title;
+      document.getElementById('modal-desc').textContent = data.desc;
+      document.getElementById('modal-github').href = data.github;
+
+      const featuresList = document.getElementById('modal-features');
+      featuresList.innerHTML = data.features
+        .map((f) => `<li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold">✓</span><span>${f}</span></li>`)
+        .join('');
+
+      const tagsEl = document.getElementById('modal-tags');
+      tagsEl.innerHTML = data.tags
+        .map((t) => `<span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-cyan-300">${t}</span>`)
+        .join('');
+
+      const modal = document.getElementById('project-modal');
+      const card = document.getElementById('project-modal-card');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        card.classList.remove('scale-95', 'opacity-0');
+        card.classList.add('scale-100', 'opacity-100');
+      });
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('project-modal');
+      const card = document.getElementById('project-modal-card');
+      card.classList.add('scale-95', 'opacity-0');
+      card.classList.remove('scale-100', 'opacity-100');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 220);
+    }
+
+    document.getElementById('project-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'project-modal') closeProjectModal();
+    });
+
+    // Contact Form Submission (Opens Telegram with Pre-filled Message)
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('sender-name').value.trim();
+      const contact = document.getElementById('sender-contact').value.trim();
+      const message = document.getElementById('sender-message').value.trim();
+      const fullText = `Salom Fazliddin! Men ${name} (${contact}).\n\n${message}`;
+      const tgUrl = `https://t.me/vvebuzb?text=${encodeURIComponent(fullText)}`;
+      window.open(tgUrl, '_blank', 'noopener,noreferrer');
+      showToast('Telegram oynasi ochildi!');
+    });
+
+    function sendViaEmail() {
+      const name = document.getElementById('sender-name').value.trim() || 'Mehmon';
+      const contact = document.getElementById('sender-contact').value.trim();
+      const message = document.getElementById('sender-message').value.trim() || 'Salom Fazliddin!';
+      const subject = `Portfolio orqali xabar — ${name}`;
+      const body = `Ism: ${name}\nAloqa: ${contact}\n\nXabar:\n${message}`;
+      window.location.href = `mailto:fazliddinprog@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    // =========================================================
+    // THREE.JS INTERACTIVE 3D BACKGROUND SCENE
+    // =========================================================
+    function initThreeScene() {
+      const canvas = document.getElementById('bg-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 26;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Main 3D Geometric Sculpture Group (positioned nicely on the right on desktop)
+      const heroGroup = new THREE.Group();
+      scene.add(heroGroup);
+
+      function updateSculpturePosition() {
+        if (window.innerWidth >= 1024) {
+          heroGroup.position.set(8.5, 0.5, 0);
+          heroGroup.scale.set(1, 1, 1);
+        } else {
+          heroGroup.position.set(0, 3.2, -4);
+          heroGroup.scale.set(0.75, 0.75, 0.75);
+        }
+      }
+      updateSculpturePosition();
+
+      // 1. Wireframe Icosahedron Core
+      const icoGeo = new THREE.IcosahedronGeometry(5.2, 1);
+      const icoMat = new THREE.MeshBasicMaterial({
+        color: 0x00f0ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.22
+      });
+      const icoMesh = new THREE.Mesh(icoGeo, icoMat);
+      heroGroup.add(icoMesh);
+
+      // 2. Inner Glowing Octahedron
+      const innerGeo = new THREE.OctahedronGeometry(2.8, 0);
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: 0x6366f1,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.45
+      });
+      const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+      heroGroup.add(innerMesh);
+
+      // 3. Orbital Cyber Rings
+      const ring1Geo = new THREE.TorusGeometry(7.6, 0.04, 16, 100);
+      const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.3 });
+      const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+      ring1.rotation.x = Math.PI / 3;
+      heroGroup.add(ring1);
+
+      const ring2Geo = new THREE.TorusGeometry(9.0, 0.03, 16, 100);
+      const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.22 });
+      const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+      ring2.rotation.y = Math.PI / 4;
+      heroGroup.add(ring2);
+
+      // 4. Floating Particle Starfield
+      const particlesCount = 900;
+      const positions = new Float32Array(particlesCount * 3);
+      for (let i = 0; i < particlesCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 75;
+        positions[i + 1] = (Math.random() - 0.5) * 75;
+        positions[i + 2] = (Math.random() - 0.5) * 55;
+      }
+      const particlesGeo = new THREE.BufferGeometry();
+      particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const particlesMat = new THREE.PointsMaterial({
+        size: 0.14,
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.65
+      });
+      const particleField = new THREE.Points(particlesGeo, particlesMat);
+      scene.add(particleField);
+
+      // Interactive Mouse & Touch Parallax
+      let targetX = 0;
+      let targetY = 0;
+      window.addEventListener('mousemove', (e) => {
+        targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+        targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          targetX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+          targetY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+        }
+      }, { passive: true });
+
+      // Responsive Resize Handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        updateSculpturePosition();
+      });
+
+      // Animation Loop
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+        const scrollY = window.scrollY || 0;
+
+        // Smooth continuous rotation + mouse reaction
+        icoMesh.rotation.y = elapsed * 0.18 + targetX * 0.4;
+        icoMesh.rotation.x = elapsed * 0.12 + targetY * 0.4;
+
+        innerMesh.rotation.y = -elapsed * 0.35;
+        innerMesh.rotation.z = elapsed * 0.25;
+
+        ring1.rotation.z = elapsed * 0.22;
+        ring2.rotation.x = -elapsed * 0.16;
+
+        // Subtle scroll-driven vertical drift
+        heroGroup.position.y += ((-scrollY * 0.004 + (window.innerWidth >= 1024 ? 0.5 : 3.2)) - heroGroup.position.y) * 0.08;
+
+        particleField.rotation.y = elapsed * 0.025 + targetX * 0.08;
+        particleField.rotation.x = targetY * 0.05;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    window.onload = function () {
+      initThreeScene();
+    };
+  </script>
+</body>
+</html>
